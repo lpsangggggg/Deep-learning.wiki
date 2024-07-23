@@ -116,6 +116,44 @@ Hàm mất mát cross-entropy đo lường mức độ giống nhau giữa phân
 - Một trong những vấn đề chính là đích đến cuối cùng của thuật toán gradient descent hoàn toàn được xác định bởi điểm bắt đầu. Stochastic gradient descent (SGD) cố gắng khắc phục vấn đề này bằng cách thêm một số nhiễu vào gradient ở mỗi bước. Giải pháp vẫn di chuyển xuống dốc trung bình, nhưng tại bất kỳ lần lặp lại nào, hướng được chọn không nhất thiết phải theo hướng xuống dốc nhất. Thật vậy, nó có thể không xuống dốc chút nào. Thuật toán SGD có khả năng di chuyển tạm thời lên dốc và do đó nhảy từ một "thung lũng" của hàm mất mát sang một "thung lũng" khác.
 
 
-### Batches and epochs
+### Batches
+- Batch size là một siêu tham số của gradient descent kiểm soát số lượng mẫu đào tạo để làm việc thông qua trước khi các thông số bên trong của mô hình được cập nhật
+- Batch size là 1 siêu tham số xác định số lượng mẫu cần xử lý trước khi cập nhật các tham số mô hình bên trong
+- Có 3 loại : 
+ . Batch Gradient Descent : Batch size = size of training data
+ . Stochastic Gradient Descent : Batch size = 1 
+ . Mini-Batch Gradient Descent : 1 < Batch size < size of trainning set (ex.32,64,128,..)
+
+### Điều gì xảy ra nếu tập dữ liệu không chia đều  ? 
+- Điều này có thể và không xảy ra thường xuyên khi trainning model. Nó chỉ đơn giản có nghĩa là batch cuối cùng có ít mẫu hơn các lô khác.
+
+
+
+
+### Epochs
+- *Epoch là một siêu tham số xác định số lần mà thuật toán học tập sẽ hoạt động thông qua toàn bộ tập dữ liệu đào tạo.
+- 1 epoch có nghĩa là mỗi mẫu trong tập dữ liệu đào tạo đã có cơ hội cập nhật các tham số mô hình bên trong. 1 epoch bao gồm 1 hoặc nhiều batch. 
+
+### Ví dụ : 
+Bộ dữ liệu gồm 200 bức ảnh
+Epoch = 10
+Batch size = 5
+
+Ta có thể tính toán số lần cập nhật tham số như sau:
+1. Tính toán số batch trong một epoch:
+- Số batch trong một epoch = Số lượng mẫu trong tập dữ liệu / Kích thước batch
+- Số batch = 200 ảnh / 5 ảnh/batch = 40 batch
+2. Tính toán tổng số batch được sử dụng trong quá trình huấn luyện:
+- Tổng số batch = Số epoch * Số batch/epoch
+- Tổng số batch = 10 epoch * 40 batch/epoch = 400 batch
+3. Tính toán số lần cập nhật tham số:
+- Trong mỗi batch, mô hình sẽ cập nhật tham số dựa trên số lượng mẫu trong batch.
+- Do đó, số lần cập nhật tham số bằng tổng số batch * số mẫu/batch
+- Số lần cập nhật tham số = 400 batch * 5 ảnh/batch = 2000 lần cập nhật
+Kết luận:
+Với bộ dữ liệu 200 bức ảnh, epoch = 10, batch size = 5, mô hình sẽ có tổng cộng 2000 lần cập nhật tham số trong quá trình huấn luyện.
+Lưu ý:
+- Việc tính toán này giả định rằng mô hình duyệt qua toàn bộ tập dữ liệu trong mỗi epoch. Một số mô hình có thể sử dụng các kỹ thuật như shuffling và sampling để thay đổi thứ tự các mẫu trong mỗi epoch, dẫn đến số lần cập nhật tham số có thể thay đổi đôi chút.
+- Số lần cập nhật tham số là một chỉ số hữu ích để đánh giá mức độ phức tạp của quá trình huấn luyện. Tuy nhiên, nó không phải là yếu tố duy nhất quyết định hiệu suất của mô hình. Các yếu tố khác như kiến trúc mô hình, hàm kích hoạt, hàm mất mát, v.v. cũng đóng vai trò quan trọng.
 Slide 91 
 
