@@ -155,5 +155,131 @@ Với bộ dữ liệu 200 bức ảnh, epoch = 10, batch size = 5, mô hình s�
 Lưu ý:
 - Việc tính toán này giả định rằng mô hình duyệt qua toàn bộ tập dữ liệu trong mỗi epoch. Một số mô hình có thể sử dụng các kỹ thuật như shuffling và sampling để thay đổi thứ tự các mẫu trong mỗi epoch, dẫn đến số lần cập nhật tham số có thể thay đổi đôi chút.
 - Số lần cập nhật tham số là một chỉ số hữu ích để đánh giá mức độ phức tạp của quá trình huấn luyện. Tuy nhiên, nó không phải là yếu tố duy nhất quyết định hiệu suất của mô hình. Các yếu tố khác như kiến trúc mô hình, hàm kích hoạt, hàm mất mát, v.v. cũng đóng vai trò quan trọng.
-Slide 91 
 
+
+## Adam - Adaptive moment estimations 
+Gradient descent với kích thước bước cố định có đặc tính không mong muốn sau: 
+- nó thực hiện các điều chỉnh lớn đối với các tham số liên quan đến gradient lớn (có lẽ chúng ta nên thận trọng hơn) và điều chỉnh nhỏ đối với các tham số liên quan đến gradient nhỏ (nơi có lẽ chúng ta nên khám phá thêm). 
+- Khi độ dốc của bề mặt tổn thất dốc hơn nhiều theo hướng này so với hướng khác, rất khó để chọn tốc độ học tập (i) tiến bộ tốt theo cả hai hướng và (ii) ổn định
+
+### Adaptive moment estimations (Ước tính khoảnh khắc thích ứng), hay AME, lấy ý tưởng này và thêm động lượng cho cả ước tính độ dốc và gradient bình phương
+
+- Adapt momentive estimations (AME), hay còn gọi là ước tính khoảnh khắc thích ứng, là một kỹ thuật thống kê được sử dụng để ước tính các tham số của mô hình thống kê theo thời gian thực. Kỹ thuật này đặc biệt hữu ích trong các tình huống mà dữ liệu đến liên tục và cần được phân tích ngay lập tức để đưa ra quyết định.
+
+# CHAPTER 7 :  Gradients and initialization
+
+
+# CHAPTER 8 :  Measuring performance
+ Noise, bias, and variance
+
+## Noise 
+- noise có thể phát sinh do có một yếu tố ngẫu nhiên thực sự trong quá trình tạo dữ liệu, vì một số dữ liệu bị gắn nhãn sai hoặc vì có các biến giải thích khác không được quan sát. Trong một số ít trường hợp, noise có thể vắng mặt; 
+Ví dụ, một mạng có thể xấp xỉ một hàm xác định nhưng đòi hỏi tính toán quan trọng để đánh giá. Tuy nhiên, noise thường là một hạn chế cơ bản về hiệu suất thử nghiệm có thể'
+
+## Bias 
+- Nguồn lỗi tiềm ẩn thứ hai có thể xảy ra do mô hình không đủ linh hoạt để phù hợp với chức năng thực sự một cách hoàn hảo. Ví dụ, mô hình mạng nơ-ron ba vùng không thể mô tả chính xác chức năng bán hình sin, ngay cả khi các tham số được chọn tối ưu. Điều này được gọi là bias.
+- bias (độ lệch) là một sai số hệ thống xảy ra khi kết quả dự đoán của mô hình không khớp với giá trị thực tế do một số yếu tố nhất định.
+Nói cách khác, bias thể hiện sự thiên vị của mô hình trong việc dự đoán, dẫn đến kết quả không chính xác và không phản ánh đúng bản chất của dữ liệu.
+
+### Có hai loại bias chính trong deep learning:
+- Bias dữ liệu: Loại bias này xuất phát từ thiếu sót hoặc sự thiên vị trong tập dữ liệu huấn luyện mô hình. 
+Ví dụ: nếu tập dữ liệu huấn luyện chỉ bao gồm hình ảnh mèo và chó, mô hình sẽ có bias đối với hai loại động vật này và có thể gặp khó khăn khi phân biệt các loài động vật khác.
+- Bias mô hình: Loại bias này xuất phát từ cấu trúc hoặc kiến trúc của mô hình học máy. 
+Ví dụ: một mô hình học máy tuyến tính đơn giản có thể có bias cao khi xử lý các mối quan hệ phi tuyến tính trong dữ liệu.
+
+## Variance
+- Trong deep learning, variance (phương sai) là một thước đo mức độ biến động của các dự đoán của mô hình học máy. Nó thể hiện mức độ mà các dự đoán của mô hình thay đổi khi mô hình được huấn luyện trên các tập dữ liệu khác nhau nhưng có cùng kích thước và phân phối dữ liệu.
+
+- Nói cách khác, variance cao cho thấy rằng mô hình học máy rất nhạy cảm với những thay đổi nhỏ trong dữ liệu huấn luyện. Điều này có thể dẫn đến việc mô hình học quá khớp với tập dữ liệu huấn luyện và không thể tổng quát hóa tốt cho các tập dữ liệu mới.
+
+- Chúng tôi có các ví dụ đào tạo hạn chế và không có cách nào để phân biệt các thay đổi tematic của hệ thống trong chức năng cơ bản với nhiễu trong dữ liệu cơ bản. Khi chúng ta lắp một mô hình, chúng ta không có được xấp xỉ gần nhất có thể với hàm ing cơ bản thực sự. Thật vậy, đối với các bộ dữ liệu đào tạo khác nhau, kết quả sẽ hơi khác nhau mỗi lần. Nguồn biến thiên bổ sung này trong hàm được trang bị được gọi là phương sai. Trong thực tế, cũng có thể có phương sai bổ sung do thuật toán học ngẫu nhiên, không nhất thiết phải hội tụ vào cùng một giải pháp mỗi lần.
+
+
+### Trong phần trước, chúng ta đã thấy rằng lỗi kiểm tra kết quả từ ba nguồn: nhiễu, sai lệch và phương sai. Thành phần noise là không thể vượt qua; Chúng tôi không thể làm gì để phá vỡ điều này và nó đại diện cho một giới hạn cơ bản về hiệu suất mô hình. Tuy nhiên, có thể giảm hai điều khoản còn lại.
+
+## Reducing variance -> tăng số lượng data train
+- Hãy nhớ lại rằng phương sai là kết quả của dữ liệu đào tạo ồn ào hạn chế (limmit noyse trainning data). Việc lắp mô hình vào hai bộ đào tạo khác nhau dẫn đến các thông số paramater hơi khác nhau. 
+- Theo đó, chúng ta có thể giảm phương sai bằng cách tăng số lượng dữ liệu đào tạo. Điều này tính trung bình tiếng ồn vốn có và đảm bảo rằng không gian đầu vào được lấy mẫu tốt.
+
+## Reducing bias -> tăng công suất mô hình, thêm nhiều unit hoặc layer ẩn
+- Thuật ngữ bias là kết quả của việc mô hình không có khả năng mô tả hàm cơ bản thực sự. Điều này cho thấy rằng chúng ta có thể giảm lỗi này bằng cách làm cho mô hình linh hoạt hơn. Điều này thường được thực hiện bằng cách tăng công suất mô hình. Đối với mạng lưới thần kinh, điều này có nghĩa là thêm nhiều đơn vị ẩn và / hoặc các lớp ẩn.
+
+### Tuy nhiên, tác dụng phụ bất ngờ là tăng dung lượng mô hình. Đối với tập dữ liệu đào tạo có kích thước cố định, thuật ngữ phương sai tăng khi dung lượng mô hình tăng. Do đó, việc tăng dung lượng mô hình không nhất thiết làm giảm lỗi kiểm tra. Điều này được gọi là bias-variance trade-off..
+
+
+
+##  Choosing hyperparameters
+
+- Đối với một deep network, dung lượng mô hình phụ thuộc vào số lượng hidden layer và hidden unit trên mỗi lớp cũng như các khía cạnh khác của kiến trúc mà chúng tôi chưa giới thiệu. Hơn nữa, việc lựa chọn thuật toán học tập và bất kỳ thông số liên quan nào (tỷ lệ học tập, v.v.) cũng ảnh hưởng đến hiệu suất kiểm tra. Các phần tử này được gọi chung là siêu tham số. Quá trình tìm kiếm các siêu tham số tốt nhất được gọi là hyperparameter search hoặc (khi tập trung vào cấu trúc mạng) neural architecture search.
+
+- Các siêu tham số thường được chọn theo kinh nghiệm; Chúng tôi đào tạo nhiều mô hình với các siêu thông số ent khác nhau trên cùng một bộ đào tạo, đo lường hiệu suất của chúng và giữ lại mô hình tốt nhất. 
+
+- Tuy nhiên, chúng tôi không đo lường hiệu suất của chúng trên bộ thử nghiệm; Điều này sẽ thừa nhận khả năng các siêu tham số này chỉ hoạt động tốt cho bộ thử nghiệm nhưng không khái quát hóa để tiếp tục dữ liệu. Thay vào đó, chúng tôi giới thiệu tập dữ liệu thứ ba được gọi là validation set. Đối với mỗi lựa chọn siêu tham số, chúng tôi đào tạo mô hình liên quan bằng cách sử dụng bộ đào tạo và đánh giá hiệu suất trên validation set.. Cuối cùng, chúng tôi chọn mô hình hoạt động tốt nhất trên bộ xác thực và đo lường hiệu suất của nó trên bộ thử nghiệm. Về nguyên tắc, điều này sẽ đưa ra một ước tính hợp lý về hiệu suất thực sự.
+
+- Không gian siêu tham số thường nhỏ hơn không gian tham số nhưng vẫn quá lớn để thử mọi kết hợp một cách triệt để. Thật không may, nhiều siêu tham số là rời rạc (ví dụ: số lượng lớp ẩn) và các siêu tham số khác có thể có điều kiện với nhau (ví dụ: chúng ta chỉ cần chỉ định số lượng đơn vị ẩn trong lớp ẩn thứ mười nếu có mười lớp trở lên). Do đó, chúng ta không thể dựa vào các phương pháp giảm độ dốc như chúng ta đã làm để học các tham số mô hình. Các thuật toán tối ưu hóa siêu tham số lấy mẫu thông minh không gian của các siêu tham số, phụ thuộc vào các kết quả trước đó. Quy trình này tốn kém về mặt tính toán vì chúng ta phải đào tạo toàn bộ mô hình và đo lường hiệu suất xác thực cho mỗi kết hợp siêu tham số.
+
+
+# CHAPTER 9 :  Regularization - dùng để giảm overfitting
+- Regularization (chính quy hóa) là một kỹ thuật quan trọng trong deep learning nhằm giảm thiểu overfitting và cải thiện khả năng tổng quát hóa của mô hình.
+- Overfitting xảy ra khi mô hình học quá khớp với tập dữ liệu huấn luyện, dẫn đến việc mô hình có thể ghi nhớ chính xác từng điểm dữ liệu nhưng lại không thể dự đoán chính xác cho các dữ liệu mới chưa từng gặp trước đây.
+- Khả năng tổng quát hóa là khả năng của mô hình học máy có thể hoạt động tốt trên các dữ liệu mới, chưa từng gặp trước đây.
+
+## Explicit regularization
+- Explicit regularization (chính quy hóa rõ ràng) là một kỹ thuật trong học máy nhằm giảm thiểu overfitting (học quá khớp) và cải thiện khả năng tổng quát hóa (khả năng hoạt động tốt trên dữ liệu mới) của mô hình học máy.
+### Cách thức hoạt động:
+Explicit regularization hoạt động bằng cách thêm một hàm penalty (phạt) vào hàm loss (mất mát) của mô hình. Hàm penalty này sẽ penalize (phạt) độ phức tạp của mô hình, giúp ngăn chặn mô hình học quá khớp với dữ liệu huấn luyện.
+
+
+##  Implicit regularization
+- Implicit regularization (chính quy hóa ngầm) là một kỹ thuật trong học máy nhằm giảm thiểu overfitting (học quá khớp) và cải thiện khả năng tổng quát hóa (khả năng hoạt động tốt trên dữ liệu mới) của mô hình học máy.
+### Cách thức hoạt động:
+Implicit regularization hoạt động bằng cách sử dụng các kiến trúc mạng nơ-ron có cấu trúc phức tạp hơn, giúp giảm thiểu khả năng overfitting của mô hình.
+
+
+## Heuristics to improve performance
+### Early stopping
+- Khái niệm: Early stopping là một kỹ thuật giúp ngăn chặn overfitting bằng cách dừng quá trình huấn luyện của mô hình học máy trước khi nó học quá khớp với tập dữ liệu huấn luyện.
+- Cách thức hoạt động: Trong quá trình huấn luyện, mô hình sẽ được đánh giá trên một tập dữ liệu riêng biệt gọi là tập validation (xác thực). Early stopping theo dõi hiệu suất của mô hình trên tập validation. Khi hiệu suất trên tập validation bắt đầu giảm nghĩa là mô hình đang bắt đầu học quá khớp với tập dữ liệu huấn luyện, quá trình huấn luyện sẽ dừng lại.
+- Ưu điểm: Early stopping là một kỹ thuật đơn giản và hiệu quả để ngăn chặn overfitting. Nó có thể giúp cải thiện hiệu suất của mô hình trên các dữ liệu mới, chưa từng gặp trước đây.
+- Nhược điểm: Việc lựa chọn thời điểm dừng tối ưu (khi nào hiệu suất trên tập validation bắt đầu giảm) có thể tốn thời gian và cần kinh nghiệm.
+### Ensembling
+- Khái niệm: Ensembling là một kỹ thuật kết hợp nhiều mô hình học máy yếu (weak learner) để tạo thành một mô hình mạnh (strong learner). Mục đích là để cải thiện độ chính xác và tính ổn định của mô hình.
+
+Các phương pháp ensembling phổ biến:
+
+- Bagging (Bootstrap Aggregating): Huấn luyện nhiều mô hình trên các tập dữ liệu bootstrap khác nhau được lấy ngẫu nhiên có thay thế từ tập dữ liệu gốc. Dự đoán cuối cùng được đưa ra bằng cách lấy trung bình cộng (đối với các bài toán hồi quy) hoặc lấy biểu quyết đa số (đối với các bài toán phân loại) kết quả dự đoán của các mô hình yếu.
+- Boosting: Huấn luyện tuần tự các mô hình yếu, mỗi mô hình tiếp theo sẽ tập trung vào những lỗi mà các mô hình trước đó mắc phải. Dự đoán cuối cùng được đưa ra bằng cách tính tổng hợp các dự đoán của các mô hình yếu.
+
+- Ưu điểm: Ensembling có thể cải thiện đáng kể độ chính xác và tính ổn định của mô hình so với việc sử dụng một mô hình đơn.
+- Nhược điểm: Ensembling có thể phức tạp hơn để triển khai và tính toán so với việc sử dụng một mô hình đơn.
+### Dropout
+- Khái niệm: Dropout là một kỹ thuật ngẫu nhiên loại bỏ một tỷ lệ nhất định các neuron trong mạng nơ-ron trong quá trình huấn luyện. Mục đích là để ngăn chặn các neuron trở nên phụ thuộc quá nhiều vào nhau, từ đó giảm thiểu overfitting.
+- Cách thức hoạt động: Trong mỗi lần cập nhật tham số (update) của quá trình huấn luyện, một tỷ lệ nhất định các neuron sẽ bị vô hiệu hóa (set to zero) và không tham gia vào quá trình tính toán. Điều này buộc mạng nơ-ron phải học các đặc trưng của dữ liệu một cách độc lập hơn, thay vì phụ thuộc vào các neuron khác.
+- Ưu điểm: Dropout là một kỹ thuật đơn giản và hiệu quả để giảm thiểu overfitting. Nó dễ dàng áp dụng cho các kiến trúc mạng nơ-ron khác nhau.
+- Nhược điểm: Dropout có thể làm tăng thời gian huấn luyện của mô hình do cần nhiều lần cập nhật tham số hơn.
+### Applying noise
+- Khái niệm: Applying noise là kỹ thuật thêm một lượng nhiễu nhỏ vào dữ liệu huấn luyện. Mục đích là để làm cho dữ liệu huấn luyện đa dạng hơn và ngăn chặn mô hình học quá khớp với các đặc điểm nhiễu trong dữ liệu gốc.
+
+Các phương pháp applying noise phổ biến:
+- Thêm nhiễu Gaussian: Thêm một lượng nhỏ nhiễu theo phân phối chuẩn (Gaussian) vào các đặc trưng của dữ liệu huấn luyện.
+- Random flipping (đảo ngẫu nhiên): Đảo ngẫu nhiên một số pixel của ảnh (đối với bài toán xử lý ảnh) hoặc giá trị của một số thuộc tính (đối với các bài toán khác).
+
+- Ưu điểm: Applying noise có thể là một kỹ thuật đơn giản để cải thiện khả năng tổng quát hóa của mô hình.
+- Nhược điểm: Cần lựa chọn mức độ nhiễu phù hợp để tránh làm giảm chất lượng của dữ liệu huấn luyện.
+### Bayesian inference
+- Khái niệm: Bayesian inference là một phương pháp thống kê để cập nhật niềm tin của chúng ta về các tham số của mô hình học máy dựa trên bằng chứng (dữ liệu).
+- Cách thức hoạt động:
++ Thay vì chỉ ước tính một giá trị điểm cho các tham số của mô hình, Bayesian inference sử dụng phân phối xác suất để biểu diễn niềm tin của chúng ta về các tham số này.
++ Trước khi quan sát dữ liệu (prior), chúng ta có thể có một phân phối xác suất ban đầu về các tham số.
++ Sau khi quan sát dữ liệu (likelihood), chúng ta sử dụng định lý Bayes để cập nhật phân phối xác suất ban đầu thành phân phối xác suất hậu nghiệm (posterior), phản ánh niềm tin của chúng ta về các tham số sau khi tính đến dữ liệu.
+- Ưu điểm:
++ Bayesian inference cung cấp một cách thống kê để tính toán mức độ không chắc chắn của mô hình.
++ Nó có thể được sử dụng để kết hợp thông tin trước (prior knowledge) vào quá trình học máy.
+- Nhược điểm:
++ Bayesian inference có thể phức tạp hơn để tính toán so với các phương pháp học máy truyền thống.
++ Việc lựa chọn phân phối xác suất trước phù hợp có thể ảnh hưởng đến kết quả.
+### Transfer learning and multi-task learning
+### Self-supervised learning
+### Augmentation
+
+silde 175 
