@@ -282,4 +282,93 @@ Các phương pháp applying noise phổ biến:
 ### Self-supervised learning
 ### Augmentation
 
-silde 175 
+# CHAPTER 10 : Convolutional Networks
+Hình ảnh có ba thuộc tính cho thấy sự cần thiết của mô hình kiến trúc chuyên dụng. 
+1. High-dimensional
+2. Nearby image pixels are statistically related
+3. The interpretation of an image is stable under geometric transformations
+
+Các lớp tích chập xử lý từng vùng hình ảnh cục bộ một cách độc lập, sử dụng các tham số được chia sẻ trên toàn bộ hình ảnh. Chúng sử dụng ít tham số hơn các lớp được kết nối đầy đủ, khai thác mối quan hệ không gian giữa các pixel gần đó và không phải học lại cách giải thích các pixel ở mọi vị trí. Một mạng chủ yếu bao gồm các lớp tích chập được gọi là mạng nơ-ron tích chập hoặc CNN.
+
+## Convolutional networks for 1D inputs
+Mạng tích chập bao gồm một loạt các lớp chập, mỗi lớp đều tương đương với dịch thuật. Chúng cũng thường bao gồm các cơ chế tổng hợp gây ra sự bất biến một phần cho bản dịch. 
+
+### Padding
+Có hai cách tiếp cận phổ biến. 
+- Đầu tiên là đệm các cạnh của đầu vào với các giá trị mới và tiến hành như bình thường.Zero padding giả định đầu vào bằng 0 ngoài phạm vi hợp lệ của nó. Các khả năng khác bao gồm xử lý đầu vào là hình tròn hoặc phản ánh nó ở ranh giới. 
+- Cách tiếp cận thứ hai là loại bỏ các vị trí đầu ra mà kernel vượt quá phạm vi của các vị trí đầu vào. Những valid convolution này có lợi thế là không cung cấp thêm thông tin ở các cạnh của đầu vào. Tuy nhiên, chúng có nhược điểm là biểu diễn giảm kích thước
+
+
+### Channel 
+- Nếu chúng ta chỉ áp dụng một tích chập duy nhất, thông tin chắc chắn sẽ bị mất; 
+- chúng tôi đang tính trung bình các đầu vào gần đó và chức năng kích hoạt ReLU cho kết quả nhỏ hơn không. 
+- Do đó, người ta thường tính toán song song một số kết cấu. Mỗi tích chập tạo ra một tập hợp các biến ẩn mới, được gọi là feature map hoặc channel.
+
+
+## Convolutional networks for 2D inputs
+- Phần trước đã mô tả các mạng tích chập để xử lý dữ liệu 1D. Các mạng như vậy có thể được áp dụng cho chuỗi thời gian tài chính, âm thanh và văn bản. 
+- Tuy nhiên, mạng tích chập thường được áp dụng cho dữ liệu hình ảnh 2D. Hạt nhân tích chập bây giờ là một đối tượng 2D. 
+
+## Downsampling
+- Giảm kích thước dữ liệu: Làm cho dữ liệu có kích thước dễ quản lý hơn.
+- Giảm chiều dữ liệu: Giảm chiều của dữ liệu, giúp xử lý dữ liệu nhanh hơn (đặc biệt với ảnh).
+- Giảm kích thước lưu trữ: Giảm không gian lưu trữ dữ liệu.
+Ví dụ: Giảm kích thước một ảnh từ 1920x1080 pixel xuống 640x360 pixel.
+
+### Các phương pháp Downsampling trong CNN
+1.Max Pooling:
+Nguyên lý: Lấy giá trị lớn nhất trong một vùng lân cận (kernel) để tạo ra một giá trị duy nhất cho vùng đó.
+Ưu điểm: Giữ lại các đặc trưng nổi bật nhất, giảm nhiễu và tính toán.
+Nhược điểm: Có thể mất một số thông tin chi tiết.
+
+2. Average Pooling:
+Nguyên lý: Tính trung bình các giá trị trong một vùng lân cận.
+Ưu điểm: Giảm nhiễu hiệu quả hơn max pooling, đặc biệt trong các trường hợp nhiễu Gaussian.
+Nhược điểm: Có thể làm mờ các đặc trưng.
+
+3. Stride Convolution:
+Nguyên lý: Tăng bước nhảy (stride) của kernel trong quá trình tích chập.
+Ưu điểm: Kết hợp downsampling và trích xuất đặc trưng trong một lớp.
+Nhược điểm: Có thể gây ra hiệu ứng răng cưa (aliasing) nếu không được xử lý cẩn thận.
+
+4. Dilated Convolution:
+Nguyên lý: Tăng khoảng cách giữa các phần tử của kernel mà không thay đổi kích thước kernel.
+Ưu điểm: Tăng trường thu nhận mà không làm giảm kích thước biểu diễn, hữu ích cho việc phân đoạn ảnh.
+Nhược điểm: Tính toán phức tạp hơn.
+
+5. Global Average Pooling:
+Nguyên lý: Tính trung bình các giá trị trên toàn bộ bản đồ đặc trưng.
+Ưu điểm: Sử dụng phổ biến trong các lớp cuối cùng của mạng để tạo ra một vector đặc trưng cố định, trước khi đưa vào lớp fully-connected.
+
+## Upsampling
+- Ngược lại với downsampling: Tăng số lượng hàng và/hoặc cột (chiều) của dữ liệu.
+- Tăng kích thước dữ liệu: Tạo ra dữ liệu có kích thước lớn hơn.
+Ví dụ: Tăng kích thước một ảnh từ 640x360 pixel lên 1920x1080 pixel.
+
+### Các phương pháp Upspamling trong CNN 
+1. Tích Chập Chuyển Vị (Transposed Convolution)
+Nguyên lý: Là một dạng tích chập đặc biệt, nơi các kernel trượt trên một output lớn hơn, tạo ra các vùng chồng lấp để tăng kích thước.
+Ưu điểm: Khả năng học được các mẫu phức tạp và tạo ra các output có kích thước tùy ý.
+Nhược điểm: Có thể gây ra hiệu ứng lưới (checkerboard artifacts) nếu không được thiết kế cẩn thận.
+
+2. Bilinear Interpolation:
+Nguyên lý: Tính toán giá trị của một điểm ảnh mới bằng cách nội suy tuyến tính từ các điểm ảnh lân cận trong bản đồ đặc trưng.
+Ưu điểm: Đơn giản, hiệu quả tính toán.
+Nhược điểm: Có thể làm mờ các chi tiết.
+
+3. Nearest Neighbor:
+Nguyên lý: Gán giá trị của điểm ảnh gần nhất trong bản đồ đặc trưng cho điểm ảnh mới.
+Ưu điểm: Rất đơn giản và nhanh.
+Nhược điểm: Gây ra hiệu ứng răng cưa và mất thông tin chi tiết.
+
+4. Max Unpooling:
+Nguyên lý: Lưu trữ vị trí của giá trị lớn nhất trong mỗi vùng pooling trong quá trình downsampling. Trong quá trình upsampling, giá trị lớn nhất sẽ được đặt lại vào vị trí đã lưu.
+Ưu điểm: Giữ lại các đặc trưng nổi bật.
+Nhược điểm: Phụ thuộc vào chất lượng của quá trình max pooling ban đầu.
+
+5. Subpixel Convolution:
+Nguyên lý: Tăng số lượng kênh của bản đồ đặc trưng trước khi sắp xếp lại các kênh thành một hình ảnh có kích thước lớn hơn.
+Ưu điểm: Hiệu quả tính toán, có thể học được các mẫu phức tạp.
+
+
+CHAPTER 11 : RESIDUAL NETWORKS
