@@ -372,3 +372,5 @@ Nguyên lý: Tăng số lượng kênh của bản đồ đặc trưng trước 
 
 
 CHAPTER 11 : RESIDUAL NETWORKS
+slide 
+200
