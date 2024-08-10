@@ -371,6 +371,18 @@ Nguyên lý: Tăng số lượng kênh của bản đồ đặc trưng trước 
 Ưu điểm: Hiệu quả tính toán, có thể học được các mẫu phức tạp.
 
 
-CHAPTER 11 : RESIDUAL NETWORKS
-slide 
-200
+# CHAPTER 11 : RESIDUAL NETWORKS
+là ResNet là 1 kiến trúc mạng thần kinh sâu được thiết kế để giải quyết vấn đề suy giảm gradient khi huấn luyện các mạng sâu.
+Vấn đề gradient trở nên quá nhỏ khi truyền ngược qua nhiều lớp, khiến cho việc huấn luyện trở nên khó khăn.
+
+- ResNet sử dụng Khối dư - Residual block để giải quyết vấn đề này
+
+
+
+# CHAPTER 12 :  Transformers
+## Định nghĩa
+- Transformer là một kiến trúc mô hình học sâu được thiết kế đặc biệt để xử lý các chuỗi dữ liệu, đặc biệt là trong lĩnh vực xử lý ngôn ngữ tự nhiên (NLP). Khác với các mô hình tuần tự truyền thống như RNN (Recurrent Neural Networks) hay LSTM (Long Short-Term Memory), Transformer có khả năng xử lý toàn bộ chuỗi dữ liệu cùng một lúc, nhờ vào cơ chế self-attention.
+slide '
+
+## 1. Processing text data
+221
